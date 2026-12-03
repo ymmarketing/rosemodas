@@ -304,7 +304,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .s-top-promo.tema-natal{background:var(--natal-verde);color:#fff}
 .s-top-promo.tema-natal b{color:var(--natal-ouro)}
 .s-top-frete{font-weight:700;color:#fff}
-@media(max-width:520px){.s-top-frete{display:block;font-size:11px;letter-spacing:.08em;margin-top:2px}.s-top-frete::first-letter{}}
+@media(max-width:900px){.s-top-frete{display:block;font-size:11px;letter-spacing:.08em;margin-top:2px}}
 .com-promo.tema-natal .carrossel{background:var(--natal-verde-2)}
 .com-promo.tema-natal .slide-sombra{background:linear-gradient(to top,rgba(8,30,22,.95) 0%,rgba(8,30,22,.74) 30%,rgba(8,30,22,.15) 58%,rgba(8,30,22,0) 72%)}
 @media(min-width:860px){.com-promo.tema-natal .slide-over{background:var(--natal-verde)}}
