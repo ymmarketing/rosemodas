@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { moeda } from './Visual';
 import { mascaraCep } from './frete';
-import { evento, ufDoCep } from './metricas';
+import { evento, registrarMetrica, ufDoCep } from './metricas';
 import { chamarCheckout, cpfValido, lerSacola, limparSacola, ouvirSacola, removerSacola, simularParcelas, soDigitos } from './sacola';
 import type { Cotacao, ItemSacola, PedidoCriado, StatusPedido } from './sacola';
+import { validarAmbiente } from './ambiente';
 
 export function useSacola() {
   const [itens, setItens] = useState<ItemSacola[]>(lerSacola);
@@ -73,6 +74,7 @@ export function PaginaSacola({ irPedido }: { irPedido: (id: string, token: strin
         cliente: { nome: cli.nome.trim(), email: cli.email.trim(), cpf: soDigitos(cli.cpf), whatsapp: soDigitos(cli.whatsapp) },
         endereco: { cep: soDigitos(cep), ...end, uf: end.uf.toUpperCase() }, frete: { servico }, pagamento: { forma, parcelas: forma === 'pix' ? 1 : escolhida.n },
         origem: { utm_source: q.get('utm_source'), utm_medium: q.get('utm_medium'), utm_campaign: q.get('utm_campaign') } });
+      registrarMetrica('checkout');
       evento('pedido_criado', { forma, parcelas: forma === 'pix' ? 1 : escolhida.n, itens: itens.length, uf: end.uf.toUpperCase() });
       try { sessionStorage.setItem(`rosemodas:pedido:${r.pedido_id}`, JSON.stringify(r)); } catch { /* ok */ }
       limparSacola();
@@ -119,6 +121,7 @@ export function PaginaSacola({ irPedido }: { irPedido: (id: string, token: strin
           {forma === 'cartao' && <p className="xs muted">O pagamento com cartão abre numa página segura do Asaas. A loja não vê nem guarda os dados do seu cartão.</p>}
         </fieldset>
         <label className="small ck-aceite"><input type="checkbox" checked={aceite} onChange={e => setAceite(e.target.checked)} /> Li a <a href="#/loja/trocas" target="_blank" rel="noreferrer">política de trocas e cancelamentos</a>.</label>
+        <p className="small muted ck-lembrete">Se o pagamento não for concluído, podemos te mandar um lembrete por e-mail ou WhatsApp. Dá para sair com um clique, quando quiser.</p>
         {erro && <p className="frete-erro" role="alert">{erro}</p>}
         <button className="btn btn-p btn-block" disabled={!!ocupado || !opcao}>{ocupado === 'enviando' ? 'Gerando pagamento…' : forma === 'pix' ? `Pagar ${moeda(escolhida.total)} com Pix` : `Pagar ${escolhida.n}x de ${moeda(escolhida.parcela)}`}</button>
       </form>
@@ -166,5 +169,22 @@ export function PaginaPedido({ id, token, whatsapp }: { id: string; token: strin
       {link && <a className="btn btn-p" href={link} target="_blank" rel="noopener noreferrer">Pagar com cartão</a>}</>}
     {!pago && !cancelado && <p className="xs muted" style={{ marginTop: 16 }}>Aguardando pagamento… As peças ficam reservadas por 1 hora.</p>}
     <button type="button" className="btn btn-g" style={{ marginTop: 18 }} onClick={() => whatsapp(`Oi Rose! Tenho uma dúvida sobre o pedido ${s?.numero ?? inicial?.numero ?? ''}.`)}>Falar com a Rose pelo WhatsApp</button>
+  </section>;
+}
+
+/** "Não quero mais receber lembretes": link do e-mail da régua de carrinho. */
+export function SairLembretes({ codigo }: { codigo: string }) {
+  const [estado, setEstado] = useState<'enviando' | 'ok' | 'erro'>('enviando');
+  useEffect(() => {
+    if (!/^[0-9a-f-]{36}\.[0-9a-f]{32,80}$/.test(codigo)) { setEstado('erro'); return; }
+    const amb = validarAmbiente(import.meta.env, true);
+    if (!amb) { setEstado('erro'); return; }
+    fetch(`${amb.url}/functions/v1/regua-carrinho?sair=${encodeURIComponent(codigo)}`, { method: 'POST' })
+      .then(r => r.json()).then(r => setEstado(r?.ok ? 'ok' : 'erro')).catch(() => setEstado('erro'));
+  }, [codigo]);
+  return <section className="s-wrap estado" role="status">
+    {estado === 'enviando' ? <p className="muted">Um momento…</p>
+      : estado === 'ok' ? <><h1>Pronto</h1><p>Você não vai mais receber lembretes de compra da Rose Menezes Modas.</p><a className="btn btn-p" href="#/loja">Voltar à loja</a></>
+      : <><h1>Não conseguimos confirmar</h1><p>O link pode estar incompleto. Fale com a Rose pelo WhatsApp que ela tira você da lista.</p><a className="btn btn-p" href="https://wa.me/5531975417483" target="_blank" rel="noreferrer">Falar com a Rose</a></>}
   </section>;
 }

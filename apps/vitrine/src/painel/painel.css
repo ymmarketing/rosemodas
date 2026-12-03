@@ -28,3 +28,4 @@
 .relatorio-tabela{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
 .relatorio-tabela th,.relatorio-tabela td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha,#e6dcd6)}
 .relatorio-tabela th{font-weight:600;color:var(--tinta,#5b4a45)}
+.acoes-pedido{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.carrinhos-abandonados{margin:24px 0}

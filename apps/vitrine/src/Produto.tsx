@@ -9,7 +9,7 @@ import type { useNavegacaoLoja } from './navegacaoLoja';
 import {CalculadoraFrete} from './CalculadoraFrete';
 import {trechoFreteWhatsApp} from './frete';
 import type {FreteEscolhido} from './frete';
-import {evento} from './metricas';
+import {evento,registrarMetrica} from './metricas';
 import {idsCategoriaNatal,PROMOCAO,promocaoAtiva,textoFreteGratis} from './promocao';
 export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relacionados, homologacao, navegacao }: {
   produto: Produto; catalogo: Catalogo; aviso: (s: string) => void; whatsapp: (s: string) => void;
@@ -58,7 +58,7 @@ export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relaciona
       if(!v)throw new Error('Esse tamanho está esgotado nessa cor. Escolha uma combinação disponível.');
       const f=fotoPrincipal(p);
       adicionarSacola({variacao_id:v.variacao_id,codigo:p.codigo,nome:p.nome,slug:p.slug,tamanho:t,cor:c,preco:precoAtual(p),foto:f?urlDaMidia(f.caminho_storage):null});
-      evento('sacola_adicionar',{peca:p.codigo,categoria:categoria?.slug??null});
+      evento('sacola_adicionar',{peca:p.codigo,categoria:categoria?.slug??null});registrarMetrica('sacola',{codigo:p.codigo});
       if(navegacao)navegacao.navegar(`${window.location.pathname}#/loja/sacola`);else window.location.hash='#/loja/sacola';
     } catch (e) { aviso(e instanceof Error ? e.message : 'Não foi possível adicionar à sacola.'); }
   }

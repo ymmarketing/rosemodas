@@ -9,6 +9,7 @@ import './painel.css';
 import {ConciliacoesClientes} from './ConciliacoesClientes';
 import { Pedidos } from '../cliente/Pedidos';
 import { PedidosSite } from './PedidosSite';
+import { CarrinhosAbandonados } from './CarrinhosAbandonados';
 import {ConfiguracoesFrete} from './ConfiguracoesFrete';
 import { RelatoriosVitrine } from './RelatoriosVitrine';
 
@@ -42,7 +43,7 @@ export function Painel() {
   </aside><main className="painel-conteudo">
     {homologacao&&<div className="painel-aviso">PREVIEW PROTEGIDO · Este painel utiliza o banco de produção. Publicar uma peça altera o catálogo real.</div>}
     {erro&&<div className="painel-erro" role="alert">{erro}<button className="btn btn-s btn-sm" onClick={()=>setRevisao(n=>n+1)}>Tentar novamente</button></div>}
-    {aba==='relatorios'?<RelatoriosVitrine/>:aba==='frete'?<ConfiguracoesFrete/>:aba==='clientes'?<ConciliacoesClientes/>:aba==='pedidos'?<><PedidosSite/><Pedidos sb={clienteInterno()} admin/></>:editando&&lista?<EditorPeca key={editando.id} inicial={editando} lista={lista} fechar={()=>{setEditando(null);setRevisao(n=>n+1);}} salvou={p=>{setEditando(p);setLista(l=>l?{...l,itens:l.itens.map(x=>x.id===p.id?p:x)}:null);}}/>
+    {aba==='relatorios'?<RelatoriosVitrine/>:aba==='frete'?<ConfiguracoesFrete/>:aba==='clientes'?<ConciliacoesClientes/>:aba==='pedidos'?<><PedidosSite/><CarrinhosAbandonados/><Pedidos sb={clienteInterno()} admin/></>:editando&&lista?<EditorPeca key={editando.id} inicial={editando} lista={lista} fechar={()=>{setEditando(null);setRevisao(n=>n+1);}} salvou={p=>{setEditando(p);setLista(l=>l?{...l,itens:l.itens.map(x=>x.id===p.id?p:x)}:null);}}/>
       :<><div className="painel-cabecalho"><div><span className="eyebrow">CATÁLOGO</span><h1>Peças e estoque</h1><p>Comece pelas fotos. Revise os dados e publique quando estiver pronta.</p></div><button className="btn btn-p" disabled={carregando||!lista} onClick={()=>void novaPeca()}>+ Nova peça</button></div>
         <div className="painel-filtros"><label>Buscar peça<input className="input" type="search" value={busca} placeholder="Nome ou código" onChange={e=>{setBusca(e.target.value);setPagina(0);}}/></label>
           <label>Situação<select className="input" value={status} onChange={e=>{setStatus(e.target.value);setPagina(0);}}><option value="">Todas</option><option value="rascunho">Rascunhos</option><option value="publicado">Publicadas</option></select></label><span>{lista?.total??0} peça(s)</span></div>

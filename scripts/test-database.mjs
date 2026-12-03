@@ -34,6 +34,7 @@ async function validate(db, name, apply) {
   await db.exec(await readFile('tests/database/frete.sql','utf8'));
   await db.exec(await readFile('tests/database/checkout.sql','utf8'));
   await db.exec(await readFile('tests/database/metricas.sql','utf8'));
+  await db.exec(await readFile('tests/database/regua.sql','utf8'));
   const metadata = await db.query(`
     select 'table' as kind, c.relname as name, c.relrowsecurity::text as detail
       from pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -50,7 +51,7 @@ async function validate(db, name, apply) {
   const fingerprint = createHash('sha256').update(JSON.stringify(metadata.rows)).digest('hex');
   const version = (await db.query('select version() as version')).rows[0].version;
   const passed = notices.filter(message => message.includes('PASS:')).map(message => message.slice(message.indexOf('PASS:')));
-  assert.equal(passed.length,apply?55:35,`Grupos esperados: ${apply?55:35}; encontrados ${passed.length}`);
+  assert.equal(passed.length,apply?57:37,`Grupos esperados: ${apply?57:37}; encontrados ${passed.length}`);
   console.log(`${name}: ${passed.length} grupos aprovados; schema ${fingerprint.slice(0,12)}`);
   report.runs.push({ name, version, fingerprint, passed });
   return fingerprint;

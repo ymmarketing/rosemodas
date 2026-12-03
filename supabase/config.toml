@@ -66,3 +66,6 @@ verify_jwt = false
 [functions.asaas-webhook]
 # Chamado pelo Asaas; autentica pelo header asaas-access-token (ASAAS_WEBHOOK_TOKEN).
 verify_jwt = false
+
+[functions.regua-carrinho]
+verify_jwt = false
