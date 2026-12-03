@@ -1,10 +1,10 @@
 begin;
 create function pg_temp.ok_ck(ok boolean,msg text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL checkout: %',msg;end if;end$$;
-insert into public.categorias(id,nome,slug,ordem) values('81000000-0000-4000-8000-000000000001','Vestidos CK','vestidos-ck',90),('81000000-0000-4000-8000-000000000002','Coleção de Natal','colecao-de-natal',91)
+insert into public.categorias(id,nome,slug,ordem) values('81000000-0000-4000-8000-000000000001','Vestidos CK','vestidos-ck',90),('81000000-0000-4000-8000-000000000002','Coleção de Natal','categoria-gerada-ci',91)
  on conflict (slug) do nothing;
 insert into public.produtos(id,codigo,nome,slug,preco,ativo,status_catalogo,categoria_id) values
  ('82000000-0000-4000-8000-000000000001','RM-CK-01','Vestido CK','vestido-ck',300,true,'publicado','81000000-0000-4000-8000-000000000001'),
- ('82000000-0000-4000-8000-000000000002','RM-CK-02','Vestido Natal CK','vestido-natal-ck',390,true,'publicado',(select id from public.categorias where slug='colecao-de-natal'));
+ ('82000000-0000-4000-8000-000000000002','RM-CK-02','Vestido Natal CK','vestido-natal-ck',390,true,'publicado','81000000-0000-4000-8000-000000000002');
 insert into public.variacoes(id,produto_id,sku,tamanho,cor) values
  ('83000000-0000-4000-8000-000000000001','82000000-0000-4000-8000-000000000001','CK-01','G (44)','Azul'),
  ('83000000-0000-4000-8000-000000000002','82000000-0000-4000-8000-000000000002','CK-02','G (44)','Off-white');

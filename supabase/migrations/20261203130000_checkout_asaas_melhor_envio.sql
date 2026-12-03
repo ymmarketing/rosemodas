@@ -108,7 +108,7 @@ create trigger projetar_reserva_update before update on public.reservas_estoque 
 
 -- Campanha vigente (espelha a vitrine): % sobre o preço cheio, categorias fora do desconto e frete grátis.
 insert into public.configuracoes(chave, valor, descricao) values
- ('promocao_vigente', '{"nome":"Especial de Natal","percentual":20,"inicio":"2026-12-03T00:00:00-03:00","fim":"2026-12-26T00:00:00-03:00","categorias_sem_desconto":["colecao-de-natal"],"frete_gratis_acima":500}',
+ ('promocao_vigente', '{"nome":"Especial de Natal","percentual":20,"inicio":"2026-12-03T00:00:00-03:00","fim":"2026-12-26T00:00:00-03:00","categorias_sem_desconto":["colecao-de-natal","Coleção de Natal"],"frete_gratis_acima":500}',
   'Campanha aplicada pelo servidor no checkout; deve espelhar apps/vitrine/src/promocao.ts'),
  ('checkout_parcelamento', '{"maximo":10,"sem_juros_ate":3,"acrescimo_percentual":{"4":2.49,"5":2.49,"6":2.49,"7":2.99,"8":2.99,"9":2.99,"10":2.99},"parcela_minima":5}',
   'Cartão: até 3x sem juros; de 4x a 10x a cliente paga a taxa do Asaas (repasse por gross-up)'),
@@ -119,15 +119,16 @@ on conflict (chave) do nothing;
 
 create function private.preco_venda(p_produto uuid) returns numeric
 language plpgsql stable security definer set search_path = '' as $$
-declare p public.produtos; cfg jsonb; slug text; base numeric; promo numeric;
+declare p public.produtos; cfg jsonb; slug text; nome_cat text; base numeric; promo numeric;
 begin
   select * into p from public.produtos where id = p_produto;
   if p.id is null then return null; end if;
   base := coalesce(p.preco_promocional, p.preco);
   select valor into cfg from public.configuracoes where chave = 'promocao_vigente';
-  select c.slug into slug from public.categorias c where c.id = p.categoria_id;
+  select c.slug, c.nome into slug, nome_cat from public.categorias c where c.id = p.categoria_id;
+  -- Fora do desconto: categoria listada por slug ou por nome (a Coleção de Natal tem slug gerado automaticamente).
   if cfg is not null and now() >= (cfg->>'inicio')::timestamptz and now() < (cfg->>'fim')::timestamptz
-     and not coalesce(cfg->'categorias_sem_desconto' ? coalesce(slug, ''), false) then
+     and not (coalesce(cfg->'categorias_sem_desconto' ? coalesce(slug, ''), false) or coalesce(cfg->'categorias_sem_desconto' ? coalesce(nome_cat, ''), false)) then
     promo := round(p.preco * (1 - (cfg->>'percentual')::numeric / 100), 2);
     return least(base, promo);
   end if;
