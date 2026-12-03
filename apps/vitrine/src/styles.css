@@ -367,3 +367,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ck-parc-info{font-size:12px;margin-left:auto}.ck-sem-juros{color:var(--natal-verde,#123D2F);font-weight:600}
 @media (max-width:420px){.ck-parcelas{grid-template-columns:1fr}}
 .produto-parcelas{font-size:14px;margin:4px 0 0;color:var(--tinta)}.produto-parcelas b{color:var(--vinho)}
+@media (max-width:560px){.ck-duas{grid-template-columns:minmax(0,1fr)}}.ck-form .frete-entrada input:not(.ck-uf){width:auto;min-width:0;flex:1 1 0}
