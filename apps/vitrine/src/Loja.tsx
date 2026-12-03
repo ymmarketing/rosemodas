@@ -10,6 +10,7 @@ import { QuemSomos, Trocas } from './Institucional';
 import { recursosDeHomologacao } from './ambiente';
 import { evento, iniciarMetricas, registrarVisita } from './metricas';
 import { Carrossel, pecasDoCarrossel, pecasPremium, SeloOff } from './Destaques';
+import { PaginaPedido, PaginaSacola, useSacola } from './Checkout';
 import { idsCategoriaNatal, PROMOCAO, promocaoAtiva, textoFreteGratis } from './promocao';
 
 type Janela = 'menu' | 'busca' | 'guia' | 'privacidade' | 'whatsapp' | 'fase1' | 'fase2' | null;
@@ -35,6 +36,7 @@ export function Loja({homologacao=recursosDeHomologacao(import.meta.env?.VITE_AP
  useEffect(()=>{registrarVisita();},[rota]);
  useEffect(()=>{if(new URLSearchParams(lerBusca()).get('colecao')==='hom-lancamento'){const q=new URLSearchParams(lerBusca());q.set('colecao','lancamento');const hash=window.location.hash.split('?')[0]||'#/loja';window.history.replaceState(null,'',`${window.location.pathname}?${q}${hash}`);}},[rota]);
  const [janela,setJanela]=useState<Janela>(null),[favoritos,setFavoritos]=useState(carregarFavoritos),[textoBusca,setTextoBusca]=useState('');
+ const sacola=useSacola();
  const [toast,setToast]=useState(''),toastTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>{let ativo=true,ocupado=false;const controles=new Set<AbortController>();
  async function renovar(){if(ocupado)return;ocupado=true;const controle=new AbortController();controles.add(controle);const timer=setTimeout(()=>controle.abort(),15000);
@@ -87,6 +89,8 @@ export function Loja({homologacao=recursosDeHomologacao(import.meta.env?.VITE_AP
  </div>;}
  let conteudo:ReactNode;
  if(rota==='loja'||rota==='loja/inicio')conteudo=home();
+ else if(rota==='loja/sacola')conteudo=<PaginaSacola irPedido={(id,token)=>navegacao.navegar(`${window.location.pathname}#/loja/pedido/${id}?t=${token}`)}/>;
+ else if(rota.startsWith('loja/pedido/'))conteudo=<PaginaPedido key={rota} id={rota.split('/')[2]} token={new URLSearchParams(lerBusca()).get('t')??''} whatsapp={m=>{whatsapp(m);}}/>;
  else if(rota==='loja/quem-somos')conteudo=<QuemSomos catalogo={catalogo} homologacao={demonstracao} whatsapp={()=>whatsappGeral('quem_somos')}/>;
  else if(rota==='loja/privacidade')conteudo=<section className="s-wrap"><h1>Política de privacidade</h1><p>A Rose Menezes usa as informações que você fornece pelo WhatsApp para atender compras e entregas.</p><p>O atendimento acontece pelo WhatsApp, iniciado por você. Favoritos ficam neste navegador.</p><p>Dados de pedidos são mantidos para atendimento e obrigações aplicáveis. Para consultar, corrigir ou solicitar exclusão de seus dados, fale com a Rose pelo WhatsApp. O pedido será analisado considerando os registros que precisam ser preservados.</p><p>O atendimento não autoriza mensagens de marketing automaticamente.</p><a className="btn btn-p" href="https://wa.me/5531975417483" target="_blank" rel="noreferrer" onClick={()=>evento('whatsapp_geral',{origem:'privacidade'})}>Falar sobre meus dados</a><p className="small muted">Versão de 08/10/2026.</p></section>;
  else if(rota==='loja/trocas')conteudo=<Trocas homologacao={demonstracao} aviso={()=>demonstracao?setJanela('fase1'):whatsappGeral('trocas','Oi Rose! Quero orientações sobre troca ou cancelamento.')}/>;
@@ -96,7 +100,7 @@ export function Loja({homologacao=recursosDeHomologacao(import.meta.env?.VITE_AP
  <div className={`s-top ${promo?`s-top-promo tema-${PROMOCAO.tema}`:''}`}>{promo?<>{pecasNatal.length?<>Nova Coleção de Natal · <b>{PROMOCAO.percentual}% OFF</b> nas demais peças</>:<>{PROMOCAO.chamada} · <b>{PROMOCAO.percentual}% OFF</b> em todo o site</>}<span className="s-top-frete"> · {textoFreteGratis()}</span></>:'Atendimento pelo WhatsApp'}</div>
  <header className="s-head"><div className="in"><button className="s-menu-btn" style={{margin:0}} onClick={()=>setJanela('menu')} aria-label="Abrir menu"><span style={{width:40,height:40,display:'flex',alignItems:'center',justifyContent:'center'}}><Icone nome="menu"/></span></button>
  <a className="s-logo" href="#/loja" onClick={e=>ir(e,"#/loja")}><Marca catalogo={catalogo}/></a><nav className="s-nav" aria-label="Principal"><a href="#/loja" onClick={e=>ir(e,"#/loja")} className={rota==='loja'?'on':''}>Coleção</a><a href="#/loja/quem-somos" onClick={e=>ir(e,"#/loja/quem-somos")} className={rota==='loja/quem-somos'?'on':''}>Quem somos</a><a href="#/loja/trocas" onClick={e=>ir(e,"#/loja/trocas")} className={rota==='loja/trocas'?'on':''}>Trocas e cancelamentos</a></nav>
- <div className="s-ic"><button title="Buscar" aria-label="Buscar" onClick={()=>{setTextoBusca(filtros.busca??'');setJanela('busca');}}><Icone nome="search"/></button>{acessoCliente&&<a title="Área da cliente" aria-label="Área da cliente" href="/#/cliente"><Icone nome="user"/></a>}</div></div></header>
+ <div className="s-ic"><a title="Sacola" aria-label={`Sacola${sacola.length?`, ${sacola.length} ${sacola.length===1?'peça':'peças'}`:''}`} href="#/loja/sacola" onClick={e=>ir(e,'#/loja/sacola')} style={{position:'relative'}}><Icone nome="bag"/>{sacola.length>0&&<span className="badge">{sacola.length}</span>}</a><button title="Buscar" aria-label="Buscar" onClick={()=>{setTextoBusca(filtros.busca??'');setJanela('busca');}}><Icone nome="search"/></button>{acessoCliente&&<a title="Área da cliente" aria-label="Área da cliente" href="/#/cliente"><Icone nome="user"/></a>}</div></div></header>
  <main onClick={navegarConteudo}>{conteudo}</main><footer className="s-foot"><div className="in"><div><div className="s-logo"><Marca catalogo={catalogo}/></div><p className="small" style={{marginTop:12,color:'var(--tinta)',maxWidth:320}}>Moda para a mulher real 35+, do P ao Plus Size. Peças escolhidas e vestidas pela própria Rose.</p><p className="script" style={{fontSize:28,marginTop:6}}>Elegância que abraça</p></div>
  <div><h4>Ajuda</h4><a href="#/loja/trocas" onClick={e=>ir(e,"#/loja/trocas")}>Trocas e cancelamentos</a>{acessoCliente&&<a href="/#/cliente">Acompanhar pedido</a>}<a href="#whatsapp" onClick={e=>{e.preventDefault();whatsappGeral('rodape');}}>Falar no WhatsApp</a></div>
  <div><h4>A loja</h4><a href="#/loja/quem-somos" onClick={e=>ir(e,"#/loja/quem-somos")}>Quem somos</a><a href="#instagram" onClick={e=>{e.preventDefault();instagram('rodape');}}>Instagram</a><a href="#/loja/privacidade" onClick={e=>ir(e,"#/loja/privacidade")}>Privacidade</a><a href={painelUrl} target="_blank" rel="noreferrer" style={{color:'var(--taupe)',fontSize:12,marginTop:8}}>Acesso interno</a></div></div>

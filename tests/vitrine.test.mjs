@@ -21,12 +21,12 @@ test('telas renderizadas permitem cotação informativa e ocultam sacola, fases 
   const catalogo={produtos:[p],categorias:[{id:'cat',nome:'Vestidos'}],colecoes:[],medidas:[],saldos:[{produto_id:p.id,cor:'Preto',tamanho:'48',disponivel:1}]};
   for(const homologacao of [true,false]){
    const loja=renderToStaticMarkup(createElement(Loja,{homologacao}));
-   assert.equal(loja.includes('aria-label="Sacola"'),false);
+   assert.equal(loja.includes('aria-label="Sacola"'),true);
    assert.equal(loja.includes('id="homolog"'),homologacao);
    assert.equal(loja.includes('00.000.000/0001-00'),false);
    assert.equal(loja.includes('Frete grátis'),promoAgora);
    const produto=renderToStaticMarkup(createElement(PaginaProduto,{produto:p,catalogo,aviso:()=>{},whatsapp:()=>{},aviseMe:()=>{},relacionados:null,homologacao}));
-   assert.ok(produto.includes('Comprar pelo WhatsApp'));
+   assert.ok(produto.includes('Comprar pelo WhatsApp'));assert.ok(produto.includes('Comprar no site'));
    assert.ok(!produto.includes('Adicionar à sacola'));
    assert.equal(produto.includes('Calcular frete'),true);
    assert.equal(produto.includes('5% off no Pix'),false);
@@ -39,7 +39,7 @@ test('telas renderizadas permitem cotação informativa e ocultam sacola, fases 
    assert.equal(rotaFutura.includes('Próxima fase'),false);
    globalThis.window.location.hash='#/loja';
   }
-  const agora=Date.now;try{Date.now=()=>Date.parse('2026-10-09T21:00:00Z');const fechada=renderToStaticMarkup(createElement(Loja,{homologacao:true}));for(const texto of ['CNPJ 00.000','Frete grátis','aria-label="Sacola"'])assert.ok(!fechada.includes(texto));}finally{Date.now=agora;}
+  const agora=Date.now;try{Date.now=()=>Date.parse('2026-10-09T21:00:00Z');const fechada=renderToStaticMarkup(createElement(Loja,{homologacao:true}));for(const texto of ['CNPJ 00.000'])assert.ok(!fechada.includes(texto));}finally{Date.now=agora;}
  }finally{globalThis.window=anteriorWindow;globalThis.localStorage=anteriorStorage;await server.close();}
 });
 test('compra pelo WhatsApp exige a combinação disponível e leva peça, código e link sem filtros',()=>{

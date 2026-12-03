@@ -6,7 +6,8 @@ import { inject, pageview, track } from '@vercel/analytics';
 
 export type NomeEvento =
   | 'whatsapp_comprar' | 'whatsapp_encomendar' | 'whatsapp_duvida' | 'whatsapp_frete' | 'whatsapp_geral'
-  | 'frete_calculado' | 'instagram_click' | 'filtro_categoria' | 'credito_ym' | 'carrossel_click';
+  | 'frete_calculado' | 'instagram_click' | 'filtro_categoria' | 'credito_ym' | 'carrossel_click'
+  | 'sacola_adicionar' | 'checkout_iniciado' | 'pedido_criado';
 
 type Valor = string | number | boolean | null;
 

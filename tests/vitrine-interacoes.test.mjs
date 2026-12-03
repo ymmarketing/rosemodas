@@ -27,7 +27,7 @@ test('histórico restaura filtros e posição; voltar fecha foto; tamanho zerado
     assert.equal(d.querySelector('.buy button').textContent,'Encomendar pelo WhatsApp');
     assert.equal(d.querySelector('.gal .selo-esgotado'),null,'Só um tamanho zerado não esmaece a peça inteira');
     let destino;dom.window.open=url=>{destino=url;};await clicar('.buy button');const msg=new URL(destino).searchParams.get('text');assert.match(msg,/RM-0014/);assert.match(msg,/Tamanho: G/);
-    await clicar('.sizes button[aria-label="Tamanho M"]');assert.equal(d.querySelector('.buy button').textContent,'Comprar pelo WhatsApp');
+    await clicar('.sizes button[aria-label="Tamanho M"]');assert.equal(d.querySelector('.buy .btn-s').textContent,'Comprar pelo WhatsApp');
     await clicar('[aria-label="Abrir foto 1 de Conjunto Azul"]');assert.ok(d.querySelector('.foto-tela'));assert.equal(d.querySelector('.foto-barra span').textContent,'1/5');
     await clicar('.foto-tela [aria-label="Próxima foto"]');assert.equal(d.querySelector('.foto-barra span').textContent,'2/5');
     await voltar();assert.equal(d.querySelector('.foto-tela'),null);assert.match(dom.window.location.hash,/produto/);

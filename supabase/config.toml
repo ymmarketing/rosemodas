@@ -58,3 +58,11 @@ verify_jwt = false
 [functions.cotar-frete]
 # O corpo valida a chave pública do projeto e o JWT/admin quando houver; cliente da vitrine não precisa login.
 verify_jwt = false
+
+[functions.checkout]
+# Público: valida a chave publicável do projeto, origem e limite por IP; ação 'etiqueta' exige JWT de admin.
+verify_jwt = false
+
+[functions.asaas-webhook]
+# Chamado pelo Asaas; autentica pelo header asaas-access-token (ASAAS_WEBHOOK_TOKEN).
+verify_jwt = false

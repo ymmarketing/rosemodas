@@ -333,3 +333,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .colecao-natal p{font-size:14px;color:var(--tinta);margin-bottom:16px;max-width:520px}
 .colecao-natal .eyebrow{color:var(--vinho)}
 .pill.selo-natal{background:var(--natal-verde);color:var(--natal-ouro);font-weight:700;letter-spacing:.04em}
+/* Checkout no site (Asaas + Melhor Envio) */
+.checkout h1{margin:18px 0 14px}
+.ck-grid{display:grid;gap:24px}
+@media(min-width:900px){.ck-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}.ck-resumo{position:sticky;top:90px}}
+.ck-form fieldset{border:1px solid var(--linha);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--branco)}
+.ck-form legend{font-family:var(--serif);color:var(--vinho);font-size:18px;padding:0 6px}
+.ck-form .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ck-form label{font-size:13px;font-weight:600}
+.ck-duas{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.ck-uf{width:64px;flex:none!important;text-transform:uppercase}
+.ck-gratis{color:var(--natal-verde,#123D2F)}
+.ck-dica{color:var(--vinho);font-weight:600;margin-top:6px}
+.ck-aceite{display:flex;gap:8px;align-items:flex-start;margin:6px 0 14px}
+.ck-aceite a{color:var(--vinho);text-decoration:underline}
+.ck-resumo{border:1px solid var(--linha);border-radius:14px;padding:16px;background:var(--branco)}
+.ck-resumo h2{font-size:20px;margin-bottom:10px}
+.ck-item{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha-2)}
+.ck-item img,.ck-sem-foto{width:64px;height:80px;object-fit:cover;border-radius:8px;background:var(--rosa-2);display:block}
+.ck-item div{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.ck-item s{font-size:12px;color:var(--taupe);font-weight:400;margin-right:4px}
+.ck-item .lnk{font-size:12px;color:var(--taupe);text-decoration:underline}
+.ck-resumo .sum>div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.ck-pedido{max-width:640px;text-align:center}
+.ck-qr{display:block;margin:18px auto;border:1px solid var(--linha);border-radius:12px;padding:8px;background:#fff}
+.ck-copia{display:flex;gap:8px;margin:10px 0}.ck-copia input{flex:1;min-width:0;font-size:12px}
+.buy .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;vertical-align:-3px;margin-right:4px}
+.s-ic a svg{width:21px;height:21px;stroke:var(--vinho);fill:none;stroke-width:1.5}

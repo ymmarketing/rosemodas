@@ -101,7 +101,7 @@ do $$ begin
   perform pg_temp.negado($q$truncate public.eventos_envio$q$);
   perform pg_temp.checar(not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity),'todas as tabelas com RLS');
   perform pg_temp.checar(not exists(select 1 from pg_constraint where connamespace='public'::regnamespace and not convalidated),'constraints validadas');
-  perform pg_temp.checar(not exists(select 1 from pg_tables where schemaname='public' and tablename in ('pagamentos','reembolsos','carrinhos','fornecedores','lives','campanhas')),'checkout, integrações e ERP não antecipados');
+  perform pg_temp.checar(not exists(select 1 from pg_tables where schemaname='public' and tablename in ('reembolsos','carrinhos','fornecedores','lives','campanhas')),'checkout, integrações e ERP não antecipados');
   raise notice 'PASS: 25 append-only, constraints, RLS e escopo de consulta preservados';
 end $$;
 rollback;

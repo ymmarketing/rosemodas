@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { precoAtual, tamanhosDoProduto } from './catalogo';
+import { fotoPrincipal, precoAtual, tamanhosDoProduto, urlDaMidia } from './catalogo';
+import { adicionarSacola } from './sacola';
 import type { Catalogo, Produto } from './catalogo';
 import { classeSelo, demoDaPeca, Icone, moeda, selos } from './Visual';
 import { mensagemCompraWhatsApp, mensagemEncomendaWhatsApp } from './compraWhatsApp';
@@ -46,6 +47,21 @@ export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relaciona
       }
     } catch (e) { aviso(e instanceof Error ? e.message : 'Não foi possível preparar a mensagem pelo WhatsApp.'); }
   }
+  function comprarNoSite() {
+    try {
+      const disp=saldos.filter(v=>v.disponivel>0);
+      let c=cor,t=tamanho;
+      if(disp.length===1&&(!c||c===disp[0].cor)&&(!t||t===disp[0].tamanho)){c=disp[0].cor;t=disp[0].tamanho;}
+      if(disp.some(v=>v.cor.trim())&&!c.trim())throw new Error('Escolha uma cor primeiro.');
+      if(disp.some(v=>v.tamanho.trim())&&!t.trim())throw new Error('Escolha o tamanho primeiro.');
+      const v=saldos.find(x=>x.cor===c&&x.tamanho===t&&x.disponivel>0);
+      if(!v)throw new Error('Esse tamanho está esgotado nessa cor. Escolha uma combinação disponível.');
+      const f=fotoPrincipal(p);
+      adicionarSacola({variacao_id:v.variacao_id,codigo:p.codigo,nome:p.nome,slug:p.slug,tamanho:t,cor:c,preco:precoAtual(p),foto:f?urlDaMidia(f.caminho_storage):null});
+      evento('sacola_adicionar',{peca:p.codigo,categoria:categoria?.slug??null});
+      if(navegacao)navegacao.navegar(`${window.location.pathname}#/loja/sacola`);else window.location.hash='#/loja/sacola';
+    } catch (e) { aviso(e instanceof Error ? e.message : 'Não foi possível adicionar à sacola.'); }
+  }
   return <div className="s-wrap">
     <div className="s-crumb"><a href="#/loja">Coleção</a> › {categoria&&<><a href={`#/loja?categoria=${categoria.slug}`}>{categoria.nome}</a> › </>}{p.nome}</div>
     <div className="pdp"><GaleriaProduto fotos={fotos} video={video} nome={p.nome} slug={p.slug} esgotada={total===0} navegacao={navegacao}/>
@@ -60,7 +76,7 @@ export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relaciona
         {tamanhos.some(t=>t.trim())&&<div className="blk"><h5>Tamanho {medidas.length>0&&<a className="small" style={{textTransform:'none',letterSpacing:0,color:'var(--vinho)'}} href="#medidas" onClick={e => {e.preventDefault();document.getElementById('medidas')?.scrollIntoView({behavior:'smooth'});}}>Ver medidas</a>}</h5>
           <div className="sizes">{tamanhos.filter(t=>t.trim()).map(t => t==='Tamanho único'&&tamanhos.filter(t=>t.trim()).length===1?<span key={t} className="small">Tamanho único</span>:<button key={t} className={`${tamanho===t?'on':''} ${saldo(t)?'':'off'}`} aria-label={`Tamanho ${t}${saldo(t)?'':' esgotado'}`} aria-pressed={tamanho===t} onClick={() => setTamanho(t)}>{t}{!saldo(t)&&<span className="tamanho-esgotado">Esgotado</span>}{saldo(t)===1 && <span className="lt">última</span>}</button>)}</div>
           {p.modelo_veste && <div className="veste">A Rose veste <b>{p.modelo_veste}</b></div>}</div>}
-        <div className="buy"><button className="btn btn-p btn-block" onClick={comprar}>{encomendar?'Encomendar pelo WhatsApp':'Comprar pelo WhatsApp'}</button>
+        <div className="buy">{!encomendar&&<button className="btn btn-p btn-block" onClick={comprarNoSite}><Icone nome="bag" /> Comprar no site · Pix ou cartão</button>}<button className={`btn ${encomendar?'btn-p':'btn-s'} btn-block`} onClick={comprar}>{encomendar?'Encomendar pelo WhatsApp':'Comprar pelo WhatsApp'}</button>
           <button className="btn btn-g btn-block" onClick={() => {evento('whatsapp_duvida',{peca:p.codigo});whatsapp(`Oi Rose! Quero tirar uma dúvida sobre o ${p.nome} (${p.codigo})${cor.trim()?`, cor ${cor}`:''}${tamanho.trim()?`, tamanho ${tamanho}`:''}.`);}}><Icone nome="wa" /> Tirar dúvida no WhatsApp</button></div>
         {medidas.length>0&&<div className="blk" id="medidas"><h5>Medidas da peça{tamMedidas&&` · ${tamMedidas}`}</h5><table className="meas"><tbody>{medidas.map(m=><tr key={m.medida}><td>{m.rotulo}</td><td>{m.valor_cm} cm</td></tr>)}</tbody></table></div>}
         <CalculadoraFrete codigo={p.codigo} variacao={combinacao?.variacao_id??null} escolheu={setFrete} consultar={()=>{evento('whatsapp_frete',{peca:p.codigo});whatsapp(`Oi Rose! Quero consultar frete e prazo para ${p.nome} (${p.codigo}).`);}}/>
