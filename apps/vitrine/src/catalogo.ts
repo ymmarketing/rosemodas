@@ -1,6 +1,7 @@
 import { cadastroLiberadoNoPrazo } from './auth/corte.ts';
 import { criarClientePublico } from './supabase.ts';
 import { aplicarPromocao, idsCategoriaNatal, promocaoAtiva } from './promocao.ts';
+import { slugTexto } from '../../../shared/seo.mjs';
 
 export type Categoria = { id: string; nome: string; slug: string; ordem: number };
 export type Colecao = { id: string; nome: string; slug: string; atual: boolean };
@@ -42,8 +43,22 @@ export function tamanhosDoProduto(saldos: Saldo[], produtoId: string) {
   for (const v of saldos) if (v.produto_id === produtoId) totais.set(v.tamanho, (totais.get(v.tamanho) ?? 0) + v.disponivel);
   return [...totais].sort(([a], [b]) => comparador.compare(a, b)).map(([tamanho, disponivel]) => ({ tamanho, disponivel }));
 }
+/** Palavras da busca, sem acento e sem plural simples ("vestidos brancos" → vestido, branco). */
+export function termosDeBusca(busca?: string) {
+  return normalizar(busca ?? '').replace(/off[\s-]?white/g, 'offwhite').split(/[^a-z0-9]+/)
+    .filter(t => t.length > 1 && !['de', 'da', 'do', 'com', 'para', 'em', 'e'].includes(t))
+    .map(t => t.length > 3 ? t.replace(/s$/, '') : t);
+}
+/** Todas as palavras precisam aparecer no nome, código, descrição ou categoria da peça. */
+export function combinaBusca(p: { nome: string; codigo: string; descricao?: string | null }, termos: string[], categoria = '') {
+  const texto = normalizar(`${p.nome} ${p.codigo} ${p.codigo.replace(/-/g, '')} ${p.descricao ?? ''} ${categoria}`).replace(/off[\s-]?white/g, 'offwhite');
+  return termos.every(t => texto.includes(t));
+}
 export function selecionarProdutos(catalogo: Catalogo, filtros: Filtros) {
-  const categoriaId = catalogo.categorias.find(c => c.slug === filtros.categoria)?.id;
+  // Aceita o slug do banco ou o nome em formato de endereço (/categoria/colecao-de-natal).
+  const categoriaId = (catalogo.categorias.find(c => c.slug === filtros.categoria)
+    ?? catalogo.categorias.find(c => slugTexto(c.nome) === filtros.categoria))?.id;
+  const termos = termosDeBusca(filtros.busca);
   const colecaoSlug = colecaoSelecionada(catalogo, filtros);
   const colecaoId = catalogo.colecoes.find(c => c.slug === colecaoSlug)?.id;
   const saldosPorProduto = new Map<string, Saldo[]>();
@@ -52,7 +67,7 @@ export function selecionarProdutos(catalogo: Catalogo, filtros: Filtros) {
     grupo.push(saldo); saldosPorProduto.set(saldo.produto_id, grupo);
   }
   return catalogo.produtos.filter(p => {
-    if (filtros.busca && !normalizar(`${p.nome} ${p.codigo}`).includes(normalizar(filtros.busca))) return false;
+    if (termos.length && !combinaBusca(p, termos, catalogo.categorias.find(c => c.id === p.categoria_id)?.nome ?? '')) return false;
     if (filtros.categoria && p.categoria_id !== categoriaId) return false;
     if (colecaoSlug && p.colecao_id !== colecaoId) return false;
     const variacoes = saldosPorProduto.get(p.id) ?? [];

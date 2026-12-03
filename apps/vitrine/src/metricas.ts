@@ -78,3 +78,41 @@ export function evento(nome: NomeEvento, propriedades?: Record<string, Valor>) {
   if (!iniciado || areaInterna(window.location)) return;
   try { track(nome, propriedades); } catch { /* idem */ }
 }
+
+// ── Métricas próprias (banco da loja), para os relatórios do painel ──────────────────────────────
+// Só produção e só a vitrine pública. Nunca dado pessoal: códigos de peça, posição, profundidade
+// de rolagem e o termo buscado (decisão da Yasmin, 03/12/2026), que o banco ainda filtra.
+export type TipoMetrica = 'busca' | 'peca_vista' | 'peca_click' | 'rolagem' | 'sacola' | 'checkout';
+type DadosMetrica = { codigo?: string; termo?: string; resultados?: number; posicao?: number; lista?: string; pagina?: string; profundidade?: number; com_filtro?: boolean };
+
+export function metricaPermitida(env: { VITE_APP_ENV?: string } = (import.meta.env ?? {}) as { VITE_APP_ENV?: string }, local: Pick<Location, 'pathname' | 'hash' | 'hostname'> = window.location) {
+  return env.VITE_APP_ENV === 'production' && !areaInterna(local) && !/^(localhost|127\.0\.0\.1)$/.test(local.hostname);
+}
+
+export function registrarMetrica(tipo: TipoMetrica, dados: DadosMetrica = {}) {
+  try {
+    if (typeof window === 'undefined' || !metricaPermitida()) return;
+    const env = import.meta.env as Record<string, string | undefined>, url = env.VITE_SUPABASE_URL, chave = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !chave) return;
+    void fetch(`${url}/rest/v1/rpc/registrar_metrica`, {
+      method: 'POST', keepalive: true,
+      headers: { apikey: chave, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_tipo: tipo, p_dados: dados }),
+    }).catch(() => {});
+  } catch { /* métrica nunca pode quebrar a loja */ }
+}
+
+/** Mede até onde a cliente rola a página inicial (25/50/75/100%), uma vez por marco. Devolve a função de desligar. */
+export function medirRolagem(pagina: string) {
+  const marcados = new Set<number>();
+  const medir = () => {
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    if (total < 200) return;
+    const pct = (window.scrollY / total) * 100;
+    for (const marco of [25, 50, 75, 100]) if (pct >= marco - (marco === 100 ? 2 : 0) && !marcados.has(marco)) {
+      marcados.add(marco); registrarMetrica('rolagem', { pagina, profundidade: marco });
+    }
+  };
+  window.addEventListener('scroll', medir, { passive: true });
+  return () => window.removeEventListener('scroll', medir);
+}
