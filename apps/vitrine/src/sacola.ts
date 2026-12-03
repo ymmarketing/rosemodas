@@ -40,8 +40,18 @@ export async function chamarCheckout<T>(corpo: Record<string, unknown>): Promise
 }
 
 /** Valor por parcela exibido (o servidor confirma). Até `sem_juros_ate` sem acréscimo; acima, repassa a taxa. */
-export function simularParcelas(total: number, p: Parcelamento | undefined) {
-  if (!p) return [{ n: 1, total, parcela: total, juros: false }];
+/** Espelho de configuracoes.checkout_parcelamento (o banco decide o valor final na hora do pedido). */
+export const PARCELAMENTO_PADRAO: Parcelamento = { maximo: 10, sem_juros_ate: 3, parcela_minima: 5,
+  acrescimo_percentual: { '4': 2.49, '5': 2.49, '6': 2.49, '7': 2.99, '8': 2.99, '9': 2.99, '10': 2.99 } };
+export type OpcaoParcela = { n: number; total: number; parcela: number; juros: boolean };
+/** Maior parcelamento sem juros e maior parcelamento possível, para mostrar antes da cliente escolher. */
+export function resumoParcelas(opcoes: OpcaoParcela[]) {
+  const semJuros = [...opcoes].reverse().find(o => !o.juros) ?? opcoes[0];
+  const maximo = opcoes[opcoes.length - 1] ?? semJuros;
+  return { semJuros, maximo };
+}
+export function simularParcelas(total: number, p: Parcelamento | undefined = PARCELAMENTO_PADRAO): OpcaoParcela[] {
+  p = p ?? PARCELAMENTO_PADRAO;
   const out: { n: number; total: number; parcela: number; juros: boolean }[] = [];
   for (let n = 1; n <= p.maximo; n++) {
     const pct = n > p.sem_juros_ate ? p.acrescimo_percentual[String(n)] : 0;

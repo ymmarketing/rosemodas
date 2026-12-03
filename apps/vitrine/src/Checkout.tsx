@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { moeda } from './Visual';
 import { mascaraCep } from './frete';
 import { evento, registrarMetrica, ufDoCep } from './metricas';
-import { chamarCheckout, cpfValido, lerSacola, limparSacola, ouvirSacola, removerSacola, simularParcelas, soDigitos } from './sacola';
+import { chamarCheckout, cpfValido, lerSacola, limparSacola, ouvirSacola, removerSacola, resumoParcelas, simularParcelas, soDigitos } from './sacola';
 import type { Cotacao, ItemSacola, PedidoCriado, StatusPedido } from './sacola';
 import { validarAmbiente } from './ambiente';
 
@@ -25,7 +25,7 @@ export function PaginaSacola({ irPedido }: { irPedido: (id: string, token: strin
   const [cep, setCep] = useState(''), [end, setEnd] = useState({ rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' });
   const [cli, setCli] = useState({ nome: '', email: '', cpf: '', whatsapp: '' });
   const [cot, setCot] = useState<Cotacao | null>(null), [servico, setServico] = useState<'pac' | 'sedex' | ''>('');
-  const [forma, setForma] = useState<'pix' | 'cartao'>('pix'), [parcelas, setParcelas] = useState(1);
+  const [forma, setForma] = useState<'pix' | 'cartao'>('pix'), [parcelas, setParcelas] = useState(0); // 0 = maior parcelamento sem juros
   const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState<'' | 'cotando' | 'enviando'>('');
   const [aceite, setAceite] = useState(false);
   const pedidoCot = useRef(0);
@@ -56,7 +56,8 @@ export function PaginaSacola({ irPedido }: { irPedido: (id: string, token: strin
   const frete = opcao ? opcao.valor_cobrado : 0;
   const total = Math.round((subtotal + frete) * 100) / 100;
   const opcoesParcela = useMemo(() => simularParcelas(total, cot?.parcelamento), [total, cot]);
-  const escolhida = forma === 'pix' ? { n: 1, total, parcela: total, juros: false } : opcoesParcela.find(o => o.n === parcelas) ?? opcoesParcela[0];
+  const resumo = resumoParcelas(opcoesParcela);
+  const escolhida = forma === 'pix' ? { n: 1, total, parcela: total, juros: false } : opcoesParcela.find(o => o.n === parcelas) ?? resumo.semJuros;
 
   async function finalizar(e: FormEvent) {
     e.preventDefault(); setErro('');
@@ -113,11 +114,16 @@ export function PaginaSacola({ irPedido }: { irPedido: (id: string, token: strin
         </fieldset>
         <fieldset><legend>3. Pagamento</legend>
           <div className="frete-opcoes">
-            <label className={forma === 'pix' ? 'selecionado' : ''}><input type="radio" name="ck-forma" checked={forma === 'pix'} onChange={() => setForma('pix')} /><span><b>Pix</b> · aprovação na hora</span></label>
-            <label className={forma === 'cartao' ? 'selecionado' : ''}><input type="radio" name="ck-forma" checked={forma === 'cartao'} onChange={() => setForma('cartao')} /><span><b>Cartão de crédito</b> · até {cot?.parcelamento?.sem_juros_ate ?? 3}x sem juros</span></label>
+            <label className={forma === 'pix' ? 'selecionado' : ''}><input type="radio" name="ck-forma" checked={forma === 'pix'} onChange={() => setForma('pix')} /><span><b>Pix</b> · {moeda(total)} · aprovação na hora</span></label>
+            <label className={forma === 'cartao' ? 'selecionado' : ''}><input type="radio" name="ck-forma" checked={forma === 'cartao'} onChange={() => setForma('cartao')} /><span><b>Cartão de crédito</b> · {resumo.semJuros.n}x de {moeda(resumo.semJuros.parcela)} sem juros{resumo.maximo.n > resumo.semJuros.n ? ` ou até ${resumo.maximo.n}x de ${moeda(resumo.maximo.parcela)}` : ''}</span></label>
           </div>
-          {forma === 'cartao' && <Campo id="ck-parc" rotulo="Parcelas"><select id="ck-parc" className="input" value={escolhida.n} onChange={e => setParcelas(Number(e.target.value))}>
-            {opcoesParcela.map(o => <option key={o.n} value={o.n}>{o.n}x de {moeda(o.parcela)}{o.juros ? ` (total ${moeda(o.total)}, com juros)` : ' sem juros'}</option>)}</select></Campo>}
+          {forma === 'cartao' && <div className="ck-parcelas" role="radiogroup" aria-label="Em quantas vezes">
+            <p className="small"><b>Em quantas vezes?</b>{!opcao && <span className="muted"> Valores sem o frete; atualizam ao informar o CEP.</span>}</p>
+            {opcoesParcela.map(o => <label key={o.n} className={escolhida.n === o.n ? 'selecionado' : ''}>
+              <input type="radio" name="ck-parc" checked={escolhida.n === o.n} onChange={() => setParcelas(o.n)} />
+              <span className="ck-parc-n"><b>{o.n}x</b> de {moeda(o.parcela)}</span>
+              <span className={o.juros ? 'ck-parc-info muted' : 'ck-parc-info ck-sem-juros'}>{o.juros ? `total ${moeda(o.total)}` : 'sem juros'}</span></label>)}
+          </div>}
           {forma === 'cartao' && <p className="xs muted">O pagamento com cartão abre numa página segura do Asaas. A loja não vê nem guarda os dados do seu cartão.</p>}
         </fieldset>
         <label className="small ck-aceite"><input type="checkbox" checked={aceite} onChange={e => setAceite(e.target.checked)} /> Li a <a href="#/loja/trocas" target="_blank" rel="noreferrer">política de trocas e cancelamentos</a>.</label>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fotoPrincipal, precoAtual, tamanhosDoProduto, urlDaMidia } from './catalogo';
-import { adicionarSacola } from './sacola';
+import { adicionarSacola, resumoParcelas, simularParcelas } from './sacola';
 import type { Catalogo, Produto } from './catalogo';
 import { classeSelo, demoDaPeca, Icone, moeda, selos } from './Visual';
 import { mensagemCompraWhatsApp, mensagemEncomendaWhatsApp } from './compraWhatsApp';
@@ -68,6 +68,7 @@ export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relaciona
       <div className="pinfo">{total===0&&<span className="pill selo-esgotado-info">Esgotado · Encomende</span>}{p.selo && p.selo!=='aprovado_rose' && <span className={`pill ${classeSelo(p)}`}>{selos[p.selo]}</span>}
         <h1 style={{marginTop:8}}>{p.nome}</h1><div className="code">CÓD. {p.codigo}{categoria&&` · ${categoria.nome.toUpperCase()}`}</div>
         <div className="price">{p.preco_promocional !== null && <s style={{fontSize:16,color:'var(--taupe)',fontFamily:'var(--sans)',marginRight:8}}>{moeda(p.preco)}</s>}{moeda(preco)}</div>
+        {total>0&&preco>0&&(()=>{const r=resumoParcelas(simularParcelas(preco));return <p className="produto-parcelas"><b>{r.semJuros.n}x de {moeda(r.semJuros.parcela)} sem juros</b>{r.maximo.n>r.semJuros.n&&<> ou até {r.maximo.n}x de {moeda(r.maximo.parcela)}</>} no cartão · ou {moeda(preco)} no Pix</p>;})()}
         {promocaoAtiva()&&<p className={`promo-produto tema-${PROMOCAO.tema}`}>{idsCategoriaNatal(catalogo.categorias).has(p.categoria_id)?<b>Coleção de Natal · Coleção nova</b>:<b>{PROMOCAO.chamada} · {PROMOCAO.percentual}% OFF</b>}<span>{textoFreteGratis()}</span></p>}
         {cores.some(c=>c.trim())&&<div className="blk"><h5>Cor <span style={{textTransform:'none',letterSpacing:0,color:'var(--tinta)'}}>{cor}</span></h5><div className="cores">{cores.map(c => {
           const hex = (demo?.cores as readonly {n:string;hex:string}[] | undefined)?.find(x => x.n === c)?.hex ?? '#C99A9A';

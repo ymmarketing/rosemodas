@@ -360,3 +360,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ck-copia{display:flex;gap:8px;margin:10px 0}.ck-copia input{flex:1;min-width:0;font-size:12px}
 .buy .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;vertical-align:-3px;margin-right:4px}
 .s-ic a svg{width:21px;height:21px;stroke:var(--vinho);fill:none;stroke-width:1.5}
+/* Parcelas do cartão: todas visíveis, com valor atualizado */
+.ck-parcelas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px}.ck-parcelas>p{grid-column:1/-1;margin:0 0 2px}
+.ck-parcelas label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--borda,#ddd);border-radius:6px;font-size:13px;cursor:pointer;flex-wrap:wrap}
+.ck-parcelas label.selecionado{border-color:var(--vinho);background:var(--creme,#faf5f1)}.ck-parcelas input{accent-color:var(--vinho)}
+.ck-parc-info{font-size:12px;margin-left:auto}.ck-sem-juros{color:var(--natal-verde,#123D2F);font-weight:600}
+@media (max-width:420px){.ck-parcelas{grid-template-columns:1fr}}
+.produto-parcelas{font-size:14px;margin:4px 0 0;color:var(--tinta)}.produto-parcelas b{color:var(--vinho)}
