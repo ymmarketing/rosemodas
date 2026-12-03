@@ -18,7 +18,15 @@ export function pecasDoCarrossel(produtos: Produto[], limite = 6) {
   return escolhidas.slice(0, limite);
 }
 
-export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; catalogo: Catalogo; promo: boolean }) {
+/** Seleção premium: as peças mais caras (preço cheio) com foto e disponíveis, da mais cara para a mais barata. */
+export function pecasPremium(catalogo: Catalogo, limite = 6) {
+  return catalogo.produtos
+    .filter(p => p.midias.some(m => m.tipo === 'foto') && tamanhosDoProduto(catalogo.saldos, p.id).some(t => t.disponivel > 0))
+    .sort((a, b) => b.preco - a.preco)
+    .slice(0, limite);
+}
+
+export function Carrossel({ produtos, catalogo, promo, premium = false }: { produtos: Produto[]; catalogo: Catalogo; promo: boolean; premium?: boolean }) {
   const [atual, setAtual] = useState(0);
   const pausado = useRef(false), toque = useRef<number | null>(null);
   const total = produtos.length;
@@ -31,7 +39,7 @@ export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; 
   }, [total]);
 
   if (!total) return null;
-  return <div className="carrossel" aria-roledescription="carrossel" aria-label={promo ? `${PROMOCAO.chamada}: ${PROMOCAO.percentual}% off` : 'Peças mais procuradas'}
+  return <div className="carrossel" aria-roledescription="carrossel" aria-label={promo ? `${PROMOCAO.chamada}: ${PROMOCAO.percentual}% off` : premium ? 'Seleção premium' : 'Peças mais procuradas'}
     onMouseEnter={() => { pausado.current = true; }} onMouseLeave={() => { pausado.current = false; }}
     onTouchStart={e => { pausado.current = true; toque.current = e.touches[0].clientX; }}
     onTouchEnd={e => {
@@ -56,7 +64,7 @@ export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; 
           </div>}
           <div className="peca">
             <div className="peca-txt">
-              <span className="peca-selo">{esgotada ? 'Esgotada · encomende' : i === 0 ? 'A mais procurada' : 'Mais procurada'}</span>
+              <span className="peca-selo">{esgotada ? 'Esgotada · encomende' : premium ? 'Seleção premium' : i === 0 ? 'A mais procurada' : 'Mais procurada'}</span>
               <span className="peca-nome">{p.nome}</span>
               <span className="peca-preco">{p.preco_promocional !== null && <s>{moeda(p.preco)}</s>}<b>{moeda(precoAtual(p))}</b></span>
             </div>

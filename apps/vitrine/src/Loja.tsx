@@ -9,7 +9,7 @@ import { useNavegacaoLoja } from './navegacaoLoja';
 import { QuemSomos, Trocas } from './Institucional';
 import { recursosDeHomologacao } from './ambiente';
 import { evento, iniciarMetricas, registrarVisita } from './metricas';
-import { Carrossel, pecasDoCarrossel, SeloOff } from './Destaques';
+import { Carrossel, pecasDoCarrossel, pecasPremium, SeloOff } from './Destaques';
 import { PROMOCAO, promocaoAtiva, textoFreteGratis } from './promocao';
 
 type Janela = 'menu' | 'busca' | 'guia' | 'privacidade' | 'whatsapp' | 'fase1' | 'fase2' | null;
@@ -60,7 +60,8 @@ export function Loja({homologacao=recursosDeHomologacao(import.meta.env?.VITE_AP
  const catalogoVisivel=catalogo?{...catalogo,produtos:catalogo.produtos.filter(p=>!p.dado_teste||agora<Date.parse('2026-10-09T21:00:00Z'))}:null;
  const categoriasVisiveis=catalogoVisivel?categoriasDisponiveis(catalogoVisivel):[];
  const promo=promocaoAtiva(agora);
- const destaques=catalogoVisivel?pecasDoCarrossel(catalogoVisivel.produtos):[];
+ const premium=promo&&PROMOCAO.tema==='natal';
+ const destaques=catalogoVisivel?(premium?pecasPremium(catalogoVisivel):pecasDoCarrossel(catalogoVisivel.produtos)):[];
  const acessoCliente=false;
  const lista=catalogoVisivel?selecionarProdutos(catalogoVisivel,{...filtros,tamanho:''}):[];
  const temFiltros=!!(filtros.categoria||filtros.tamanho||filtros.disponiveis||filtros.busca||filtros.ordem!=='novidades'||filtros.colecao!==null);
@@ -71,7 +72,7 @@ export function Loja({homologacao=recursosDeHomologacao(import.meta.env?.VITE_AP
  <button className={`fav ${favoritos.has(p.codigo)?'on':''}`} onClick={()=>favoritar(p)} title="Favoritar" aria-label={`Favoritar ${p.nome}`} aria-pressed={favoritos.has(p.codigo)}><Icone nome="heart"/></button>
  <a href={`#/loja/produto/${p.slug}`}><div className="nm">{p.nome}</div><div className="pr">{p.preco_promocional!==null&&<s>{moeda(p.preco)}</s>}{moeda(precoAtual(p))}</div></a></div>;}
  const carregando=<div className="estado" role={estado==='erro'?'alert':'status'}>{estado==='erro'?<><h2>Não conseguimos carregar a coleção</h2><p className="muted">Confira sua conexão e tente novamente.</p><button className="btn btn-p" onClick={()=>setTentativa(t=>t+1)}>Tentar novamente</button></>:<p className="muted">Carregando a coleção…</p>}</div>;
- function home(){if(estado==='pronto'&&!catalogoVisivel?.produtos.length)return <section className="s-wrap estado"><span className="eyebrow">Rose Menezes</span><h1>Coleção chegando em breve</h1><p>Fale com a Rose pelo WhatsApp para conhecer as peças.</p><a className="btn btn-p" href="https://wa.me/5531975417483" target="_blank" rel="noreferrer" onClick={()=>evento('whatsapp_geral',{origem:'colecao_vazia'})}>Falar com a Rose pelo WhatsApp</a></section>;return <div className="s-wrap"><section className={`s-destaque ${promo?`com-promo tema-${PROMOCAO.tema}`:''}`}>{catalogoVisivel&&destaques.length?<Carrossel produtos={destaques} catalogo={catalogoVisivel} promo={promo}/>:<div className="carrossel carrossel-vazio" aria-hidden="true"/>}</section>
+ function home(){if(estado==='pronto'&&!catalogoVisivel?.produtos.length)return <section className="s-wrap estado"><span className="eyebrow">Rose Menezes</span><h1>Coleção chegando em breve</h1><p>Fale com a Rose pelo WhatsApp para conhecer as peças.</p><a className="btn btn-p" href="https://wa.me/5531975417483" target="_blank" rel="noreferrer" onClick={()=>evento('whatsapp_geral',{origem:'colecao_vazia'})}>Falar com a Rose pelo WhatsApp</a></section>;return <div className="s-wrap"><section className={`s-destaque ${promo?`com-promo tema-${PROMOCAO.tema}`:''}`}>{catalogoVisivel&&destaques.length?<Carrossel produtos={destaques} catalogo={catalogoVisivel} promo={promo} premium={premium}/>:<div className="carrossel carrossel-vazio" aria-hidden="true"/>}</section>
  {estado!=='pronto'?carregando:<>{promo&&<div className="colecao-promo"><h2>Natal com {PROMOCAO.percentual}% off</h2><span>{textoFreteGratis()} · Peças únicas: quando acaba, acabou.</span></div>}<div id="colecao" className="s-cats" role="group" aria-label="Categorias"><button className={`chip ${!filtros.categoria?'on':''}`} aria-pressed={!filtros.categoria} onClick={()=>{evento('filtro_categoria',{categoria:'todas',origem:'vitrine'});atualizar({categoria:''});}}>Todas</button>{categoriasVisiveis.map(c=><button key={c.id} className={`chip ${filtros.categoria===c.slug?'on':''}`} aria-pressed={filtros.categoria===c.slug} onClick={()=>{evento('filtro_categoria',{categoria:c.slug,origem:'vitrine'});atualizar({categoria:c.slug});}}>{c.nome}</button>)}</div>
  <div className="s-bar"><span className="cnt" role="status" aria-live="polite">{lista.length} {lista.length===1?'peça':'peças'}</span>
  <label className="sr-only" htmlFor="ordem">Ordenar peças</label><select id="ordem" value={filtros.ordem} onChange={e=>atualizar({ordem:e.target.value as Filtros['ordem']})}><option value="novidades">Novidades</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
