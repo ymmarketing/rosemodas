@@ -114,5 +114,10 @@ test('especial de Natal: 20% sobre o preço cheio de 03/12 a 25/12, frete gráti
   const [a,b,c]=aplicarPromocao([{preco:149.9,preco_promocional:null},{preco:100,preco_promocional:50},{preco:100,preco_promocional:90}],true);
   assert.equal(a.preco_promocional,119.92);assert.equal(b.preco_promocional,50);assert.equal(c.preco_promocional,80);
   assert.deepEqual(aplicarPromocao([{preco:100,preco_promocional:null}],false),[{preco:100,preco_promocional:null}]);
+  const {idsCategoriaNatal}=await server.ssrLoadModule('/src/promocao.ts');
+  const natal=idsCategoriaNatal([{id:'n',nome:'Coleção de Natal',slug:'colecao-de-natal'},{id:'v',nome:'Vestidos',slug:'vestidos'}]);
+  assert.deepEqual([...natal],['n']);
+  const [nova,antiga]=aplicarPromocao([{preco:390,preco_promocional:null,categoria_id:'n'},{preco:100,preco_promocional:null,categoria_id:'v'}],true,natal);
+  assert.equal(nova.preco_promocional,null);assert.equal(antiga.preco_promocional,80);
  } finally { await server.close(); }
 });

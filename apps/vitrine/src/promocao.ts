@@ -30,11 +30,16 @@ export function promocaoAtiva(agora = Date.now(), host?: string) {
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 
-/** Aplica o desconto sobre o preço cheio; se a peça já tiver oferta menor, mantém a menor. */
-export function aplicarPromocao<T extends Pick<Produto, 'preco' | 'preco_promocional'>>(produtos: T[], ativa: boolean): T[] {
+/** Categoria da coleção nova de Natal: vendida pelo preço cheio, fora do desconto. */
+export const ehCategoriaNatal = (c: { nome: string; slug?: string }) =>
+  c.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('colecao de natal') || c.slug === 'colecao-de-natal';
+export const idsCategoriaNatal = (categorias: { id: string; nome: string; slug?: string }[]) => new Set(categorias.filter(ehCategoriaNatal).map(c => c.id));
+
+/** Aplica o desconto sobre o preço cheio; se a peça já tiver oferta menor, mantém a menor. Peças da coleção nova ficam de fora. */
+export function aplicarPromocao<T extends Pick<Produto, 'preco' | 'preco_promocional'> & { categoria_id?: string }>(produtos: T[], ativa: boolean, semDesconto: Set<string> = new Set()): T[] {
   if (!ativa) return produtos;
   return produtos.map(p => {
-    if (!(p.preco > 0)) return p;
+    if (!(p.preco > 0) || (p.categoria_id && semDesconto.has(p.categoria_id))) return p;
     const comDesconto = centavos(p.preco * (1 - PROMOCAO.percentual / 100));
     const oferta = p.preco_promocional !== null && p.preco_promocional < comDesconto ? p.preco_promocional : comDesconto;
     return { ...p, preco_promocional: oferta };

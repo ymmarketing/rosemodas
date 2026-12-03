@@ -321,3 +321,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .promo-produto{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;font-family:var(--varejo)}
 .promo-produto b{background:var(--natal-verde);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:4px}
 .promo-produto span{font-weight:700;font-size:13px;color:var(--natal-verde)}
+
+/* Coleção de Natal (coleção nova, preço cheio) */
+.slide-natal .natal-titulo{font-family:var(--serif);color:#fff;font-weight:500;font-size:clamp(54px,16vw,96px);line-height:.95;letter-spacing:-.01em;margin:10px 0 6px}
+.slide-natal .oferta-tag{border-color:var(--natal-ouro);color:var(--natal-ouro)}
+.slide-natal .peca-selo{color:var(--natal-ouro)}
+.slide-natal .peca-btn{color:var(--natal-verde-2)}
+@media(min-width:860px){.com-promo.tema-natal .slide-natal .slide-over{background:var(--vinho-2)}.slide-natal .natal-titulo{font-size:104px}}
+.colecao-natal{margin:26px 0 8px;padding:22px 16px 18px;background:linear-gradient(180deg,#F7F1E6 0%,var(--perola) 100%);border-top:3px solid var(--natal-ouro);border-radius:14px}
+.colecao-natal h2{font-family:var(--serif);font-size:clamp(30px,8vw,42px);color:var(--natal-verde-2);margin:4px 0 6px}
+.colecao-natal p{font-size:14px;color:var(--tinta);margin-bottom:16px;max-width:520px}
+.colecao-natal .eyebrow{color:var(--vinho)}
+.pill.selo-natal{background:var(--natal-verde);color:var(--natal-ouro);font-weight:700;letter-spacing:.04em}

@@ -19,17 +19,17 @@ export function pecasDoCarrossel(produtos: Produto[], limite = 6) {
 }
 
 /** Seleção premium: as peças mais caras (preço cheio) com foto e disponíveis, da mais cara para a mais barata. */
-export function pecasPremium(catalogo: Catalogo, limite = 6) {
+export function pecasPremium(catalogo: Catalogo, limite = 6, excluirCategorias: Set<string> = new Set()) {
   return catalogo.produtos
-    .filter(p => p.midias.some(m => m.tipo === 'foto') && tamanhosDoProduto(catalogo.saldos, p.id).some(t => t.disponivel > 0))
+    .filter(p => !excluirCategorias.has(p.categoria_id) && p.midias.some(m => m.tipo === 'foto') && tamanhosDoProduto(catalogo.saldos, p.id).some(t => t.disponivel > 0))
     .sort((a, b) => b.preco - a.preco)
     .slice(0, limite);
 }
 
-export function Carrossel({ produtos, catalogo, promo, premium = false }: { produtos: Produto[]; catalogo: Catalogo; promo: boolean; premium?: boolean }) {
+export function Carrossel({ produtos, catalogo, promo, premium = false, capaNatal }: { produtos: Produto[]; catalogo: Catalogo; promo: boolean; premium?: boolean; capaNatal?: { produto: Produto; total: number; href: string } }) {
   const [atual, setAtual] = useState(0);
   const pausado = useRef(false), toque = useRef<number | null>(null);
-  const total = produtos.length;
+  const total = produtos.length + (capaNatal ? 1 : 0);
   const ir = useCallback((i: number) => setAtual(((i % total) + total) % total), [total]);
 
   useEffect(() => {
@@ -48,7 +48,22 @@ export function Carrossel({ produtos, catalogo, promo, premium = false }: { prod
       const dx = e.changedTouches[0].clientX - inicio;
       if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1));
     }}>
-    {produtos.map((p, i) => {
+    {capaNatal && <a key="capa-natal" href={capaNatal.href} className={`slide slide-natal ${atual === 0 ? 'on' : ''}`}
+      aria-hidden={atual !== 0} tabIndex={atual === 0 ? 0 : -1} aria-label="Conhecer a nova Coleção de Natal"
+      onClick={() => evento('carrossel_click', { codigo: 'colecao-natal', posicao: 1 })}>
+      <div className="slide-foto"><Arte produto={capaNatal.produto} hero /></div>
+      <div className="slide-sombra" />
+      <div className="slide-over">
+        <div className="oferta natal-capa">
+          <span className="oferta-tag"><Estrela />Coleção nova</span>
+          <h2 className="natal-titulo">Coleção<br />de Natal</h2>
+          <span className="oferta-sub">{capaNatal.total} peças selecionadas pela Rose para a ceia e o Réveillon</span>
+        </div>
+        <div className="peca"><div className="peca-txt"><span className="peca-selo">Acabou de chegar</span><span className="peca-nome">Peças únicas · do P ao Plus Size</span></div><span className="peca-btn">Conhecer</span></div>
+      </div>
+    </a>}
+    {produtos.map((p, j) => {
+      const i = j + (capaNatal ? 1 : 0);
       const esgotada = !tamanhosDoProduto(catalogo.saldos, p.id).some(t => t.disponivel > 0);
       return <a key={p.id} href={`#/loja/produto/${p.slug}`} className={`slide ${i === atual ? 'on' : ''} ${promo ? '' : 'slide-sem-promo'}`}
         aria-hidden={i !== atual} tabIndex={i === atual ? 0 : -1}
@@ -59,7 +74,7 @@ export function Carrossel({ produtos, catalogo, promo, premium = false }: { prod
           {promo && <div className="oferta" aria-hidden="true">
             <span className="oferta-tag"><Estrela />{PROMOCAO.chamada}</span>
             <div className="oferta-num"><b>{PROMOCAO.percentual}</b><span><i>%</i><small>OFF</small></span></div>
-            <span className="oferta-sub">em todo o site · até {PROMOCAO.fimTexto}</span>
+            <span className="oferta-sub">{capaNatal ? 'nas demais peças' : 'em todo o site'} · até {PROMOCAO.fimTexto}</span>
             <span className="oferta-frete">{textoFreteGratis()}</span>
           </div>}
           <div className="peca">
@@ -76,7 +91,7 @@ export function Carrossel({ produtos, catalogo, promo, premium = false }: { prod
     {total > 1 && <>
       <button type="button" className="car-seta ant" aria-label="Peça anterior" onClick={() => ir(atual - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
       <button type="button" className="car-seta prox" aria-label="Próxima peça" onClick={() => ir(atual + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
-      <div className="car-pontos">{produtos.map((p, i) => <button key={p.id} type="button" aria-label={`Ir para ${p.nome}`} aria-current={i === atual} onClick={() => ir(i)}><span className={i === atual ? 'on' : ''} /></button>)}</div>
+      <div className="car-pontos">{[...(capaNatal ? [{ id: 'capa-natal', nome: 'Coleção de Natal' }] : []), ...produtos].map((p, i) => <button key={p.id} type="button" aria-label={`Ir para ${p.nome}`} aria-current={i === atual} onClick={() => ir(i)}><span className={i === atual ? 'on' : ''} /></button>)}</div>
     </>}
   </div>;
 }

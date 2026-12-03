@@ -9,7 +9,7 @@ import {CalculadoraFrete} from './CalculadoraFrete';
 import {trechoFreteWhatsApp} from './frete';
 import type {FreteEscolhido} from './frete';
 import {evento} from './metricas';
-import {PROMOCAO,promocaoAtiva,textoFreteGratis} from './promocao';
+import {idsCategoriaNatal,PROMOCAO,promocaoAtiva,textoFreteGratis} from './promocao';
 export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relacionados, homologacao, navegacao }: {
   produto: Produto; catalogo: Catalogo; aviso: (s: string) => void; whatsapp: (s: string) => void;
   relacionados: React.ReactNode; homologacao: boolean; navegacao?: ReturnType<typeof useNavegacaoLoja>;
@@ -52,7 +52,7 @@ export function PaginaProduto({ produto: p, catalogo, aviso, whatsapp, relaciona
       <div className="pinfo">{total===0&&<span className="pill selo-esgotado-info">Esgotado · Encomende</span>}{p.selo && p.selo!=='aprovado_rose' && <span className={`pill ${classeSelo(p)}`}>{selos[p.selo]}</span>}
         <h1 style={{marginTop:8}}>{p.nome}</h1><div className="code">CÓD. {p.codigo}{categoria&&` · ${categoria.nome.toUpperCase()}`}</div>
         <div className="price">{p.preco_promocional !== null && <s style={{fontSize:16,color:'var(--taupe)',fontFamily:'var(--sans)',marginRight:8}}>{moeda(p.preco)}</s>}{moeda(preco)}</div>
-        {promocaoAtiva()&&<p className={`promo-produto tema-${PROMOCAO.tema}`}><b>{PROMOCAO.chamada} · {PROMOCAO.percentual}% OFF</b><span>{textoFreteGratis()}</span></p>}
+        {promocaoAtiva()&&<p className={`promo-produto tema-${PROMOCAO.tema}`}>{idsCategoriaNatal(catalogo.categorias).has(p.categoria_id)?<b>Coleção de Natal · Coleção nova</b>:<b>{PROMOCAO.chamada} · {PROMOCAO.percentual}% OFF</b>}<span>{textoFreteGratis()}</span></p>}
         {cores.some(c=>c.trim())&&<div className="blk"><h5>Cor <span style={{textTransform:'none',letterSpacing:0,color:'var(--tinta)'}}>{cor}</span></h5><div className="cores">{cores.map(c => {
           const hex = (demo?.cores as readonly {n:string;hex:string}[] | undefined)?.find(x => x.n === c)?.hex ?? '#C99A9A';
           return <button key={c} className={cor===c?'on':''} style={{background:hex}} title={c} aria-label={`Cor ${c}`} aria-pressed={cor===c} onClick={() => {setCor(c);const ds=saldos.filter(v=>v.cor===c);setTamanho(ds.length===1?ds[0].tamanho:'');}} />;
