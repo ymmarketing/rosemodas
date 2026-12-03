@@ -1,0 +1,41 @@
+begin;
+create function pg_temp.assert_met(ok boolean,msg text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL metricas: %',msg;end if;end$$;
+set local role anon;
+select public.registrar_metrica('busca','{"termo":"  Vestido   BRANCO ","resultados":3}');
+select public.registrar_metrica('busca','{"termo":"vestido amarelo","resultados":0}');
+select public.registrar_metrica('busca','{"termo":"maria@exemplo.com","resultados":0}');
+select public.registrar_metrica('busca','{"termo":"31 97541-7483","resultados":0}');
+select public.registrar_metrica('busca','{"termo":"123.456.789-09","resultados":0}');
+select public.registrar_metrica('peca_click','{"codigo":"rm-0001","posicao":2,"lista":"grade","com_filtro":false}');
+select public.registrar_metrica('peca_click','{"codigo":"RM-0001","posicao":9999,"lista":"grade"}');
+select public.registrar_metrica('peca_click','{"codigo":"<script>","posicao":1,"lista":"grade"}');
+select public.registrar_metrica('rolagem','{"pagina":"inicio","profundidade":50}');
+select public.registrar_metrica('rolagem','{"pagina":"inicio","profundidade":33}');
+select public.registrar_metrica('invasor','{}');
+do $$begin
+ begin perform count(*) from public.metricas_vitrine;raise exception 'Anon leu métricas';exception when insufficient_privilege then null;end;
+ begin perform public.relatorio_vitrine(30);raise exception 'Anon leu relatório';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+do $$begin
+ perform pg_temp.assert_met((select count(*)=2 from public.metricas_vitrine where tipo='busca'),'só termos seguros gravados');
+ perform pg_temp.assert_met(exists(select 1 from public.metricas_vitrine where termo='vestido branco'),'termo normalizado');
+ perform pg_temp.assert_met(not exists(select 1 from public.metricas_vitrine where termo ~ '@|[0-9]{4}'),'nenhum e-mail, telefone ou CPF');
+ perform pg_temp.assert_met((select count(*)=1 from public.metricas_vitrine where tipo='peca_click'),'clique inválido descartado');
+ perform pg_temp.assert_met(exists(select 1 from public.metricas_vitrine where tipo='peca_click' and codigo='RM-0001'),'código em maiúsculas');
+ perform pg_temp.assert_met((select count(*)=1 from public.metricas_vitrine where tipo='rolagem'),'profundidade fora da escala descartada');
+end$$;
+insert into auth.users(id,email) values('18000000-0000-4000-8000-000000000001','met-admin@example.test');
+insert into public.usuarios_internos(user_id,nome,email,papel) values('18000000-0000-4000-8000-000000000001','Admin Métricas CI','met-admin@example.test','admin');
+select set_config('request.jwt.claims','{"sub":"18000000-0000-4000-8000-000000000001","amr":[{"method":"password"}]}',true);
+set local role authenticated;
+do $$declare r jsonb;begin
+ r:=public.relatorio_vitrine(30);
+ perform pg_temp.assert_met(jsonb_array_length(r->'buscas')=2,'relatório lista buscas');
+ perform pg_temp.assert_met((r->'buscas_sem_resultado'->0->>'termo')='vestido amarelo','busca sem resultado destacada');
+ perform pg_temp.assert_met((r->'posicao_cliques'->0->>'total')::int=1,'posição do clique agrupada');
+ perform pg_temp.assert_met((r->'rolagem'->0->>'profundidade')::int=50,'rolagem agrupada');
+end$$;
+reset role;
+do $$begin raise notice 'PASS: métricas da vitrine sem dado pessoal e relatório só da administradora';end$$;
+rollback;

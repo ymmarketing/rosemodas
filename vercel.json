@@ -3,7 +3,18 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/vitrine",
+  "functions": {
+    "api/pagina.mjs": { "includeFiles": "dist/vitrine/index.html", "maxDuration": 10 },
+    "api/sitemap.mjs": { "maxDuration": 10 },
+    "api/robots.mjs": { "maxDuration": 5 }
+  },
   "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/robots" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/peca/:v", "destination": "/api/pagina?tipo=peca&v=:v" },
+    { "source": "/categoria/:v", "destination": "/api/pagina?tipo=categoria&v=:v" },
+    { "source": "/looks-reveillon", "destination": "/api/pagina?tipo=selecao&v=looks-reveillon" },
+    { "source": "/plus-size", "destination": "/api/pagina?tipo=selecao&v=plus-size" },
     { "source": "/painel", "destination": "/index.html" },
     { "source": "/painel/:path*", "destination": "/index.html" },
     { "source": "/cliente", "destination": "/index.html" },

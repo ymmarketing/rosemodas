@@ -1,18 +1,9 @@
 import type { Produto } from './catalogo';
 
-// Especial de Natal: 20% de desconto em todas as peças da vitrine e frete grátis acima de R$ 500.
-// Vale desde 03/12 e desliga sozinha ao fim de 25/12 (horário de Brasília).
-// Histórico: Promoção 11/11 (40%, 06/11 a 30/11/2026).
-export const PROMOCAO = {
-  nome: 'Especial de Natal',
-  chamada: 'Especial de Natal',
-  tema: 'natal',
-  percentual: 20,
-  inicio: Date.parse('2026-12-03T00:00:00-03:00'),
-  fim: Date.parse('2026-12-26T00:00:00-03:00'),
-  fimTexto: '25/12',
-  freteGratisAcima: 500,
-} as const;
+import { PROMOCAO, ehCategoriaNatal } from '../../../shared/promocao.mjs';
+
+// A promoção vigente fica em shared/promocao.mjs (também usada pelas páginas indexáveis em api/).
+export { PROMOCAO, ehCategoriaNatal };
 
 export const textoFreteGratis = () => `Frete grátis acima de R$ ${PROMOCAO.freteGratisAcima}`;
 
@@ -30,9 +21,6 @@ export function promocaoAtiva(agora = Date.now(), host?: string) {
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 
-/** Categoria da coleção nova de Natal: vendida pelo preço cheio, fora do desconto. */
-export const ehCategoriaNatal = (c: { nome: string; slug?: string }) =>
-  c.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('colecao de natal') || c.slug === 'colecao-de-natal';
 export const idsCategoriaNatal = (categorias: { id: string; nome: string; slug?: string }[]) => new Set(categorias.filter(ehCategoriaNatal).map(c => c.id));
 
 /** Aplica o desconto sobre o preço cheio; se a peça já tiver oferta menor, mantém a menor. Peças da coleção nova ficam de fora. */
