@@ -298,3 +298,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .colecao-promo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 4px}
 .colecao-promo h2{font-family:var(--varejo);font-weight:900;font-stretch:90%;color:var(--promo-esc);font-size:clamp(26px,7vw,36px);letter-spacing:-.02em;text-transform:uppercase}
 .colecao-promo span{font-family:var(--varejo);font-weight:700;color:var(--promo);font-size:14px}
+
+/* Especial de Natal (tema-natal): verde-pinheiro, vinho e dourado, sem ar infantil */
+:root{--natal-verde:#123D2F;--natal-verde-2:#0B2A20;--natal-ouro:#D9B56A}
+.s-top-promo.tema-natal{background:var(--natal-verde);color:#fff}
+.s-top-promo.tema-natal b{color:var(--natal-ouro)}
+.s-top-frete{font-weight:700;color:#fff}
+@media(max-width:520px){.s-top-frete{display:block;font-size:11px;letter-spacing:.08em;margin-top:2px}.s-top-frete::first-letter{}}
+.com-promo.tema-natal .carrossel{background:var(--natal-verde-2)}
+.com-promo.tema-natal .slide-sombra{background:linear-gradient(to top,rgba(8,30,22,.95) 0%,rgba(8,30,22,.74) 30%,rgba(8,30,22,.15) 58%,rgba(8,30,22,0) 72%)}
+@media(min-width:860px){.com-promo.tema-natal .slide-over{background:var(--natal-verde)}}
+.com-promo.tema-natal .oferta-tag{border-color:var(--natal-ouro);color:var(--natal-ouro)}
+.com-promo.tema-natal .oferta-num b,.com-promo.tema-natal .oferta-num span{color:#fff}
+.com-promo.tema-natal .peca-selo{color:var(--natal-ouro)}
+.com-promo.tema-natal .peca-btn{color:var(--natal-verde-2)}
+.estrela{width:14px;height:14px;fill:currentColor;flex:none}
+.oferta-frete{align-self:flex-start;margin-top:8px;background:var(--natal-ouro);color:var(--natal-verde-2);font-family:var(--varejo);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:4px}
+.selo-off.tema-natal{background:var(--natal-verde)}
+.selo-off.tema-natal small{color:var(--natal-ouro)}
+.s-wrap:has(.tema-natal) .colecao-promo h2{color:var(--natal-verde-2)}
+.s-wrap:has(.tema-natal) .colecao-promo span{color:var(--vinho)}
+.promo-produto{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:8px;font-family:var(--varejo)}
+.promo-produto b{background:var(--natal-verde);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:4px}
+.promo-produto span{font-weight:700;font-size:13px;color:var(--natal-verde)}

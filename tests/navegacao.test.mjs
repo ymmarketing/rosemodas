@@ -16,6 +16,6 @@ test('rodapé e menu navegam entre páginas institucionais sem recarregar ou abr
  await ui.act(()=>dom.window.document.querySelector('[aria-label="Abrir menu"]').click());
  await ui.act(()=>dom.window.document.querySelector('[role="dialog"] a[href="#/loja/trocas"]').click());assert.equal(dom.window.document.querySelector('h1').textContent,'Trocas e devoluções');
  assert.equal(dom.window.document.querySelectorAll('a[href*="cliente"]').length,0);
- for(const txt of ['Frete grátis','Cartão até','CNPJ 00','Texto de exemplo','Solicitar troca na sua área'])assert.ok(!dom.window.document.body.textContent.includes(txt));
+ for(const txt of [...(Date.now()>=Date.parse('2026-12-03T00:00:00-03:00')&&Date.now()<Date.parse('2026-12-26T00:00:00-03:00')?[]:['Frete grátis']),'Cartão até','CNPJ 00','Texto de exemplo','Solicitar troca na sua área'])assert.ok(!dom.window.document.body.textContent.includes(txt));
  }finally{await ui.act(()=>sair());dom.window.close();}
 });

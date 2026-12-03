@@ -1,14 +1,20 @@
 import type { Produto } from './catalogo';
 
-// Promoção 11/11: 40% de desconto em todas as peças da vitrine.
-// Antecipada a pedido: vale desde 06/11 às 17h e desliga sozinha ao fim de 30/11 (horário de Brasília).
+// Especial de Natal: 20% de desconto em todas as peças da vitrine e frete grátis acima de R$ 500.
+// Vale desde 03/12 e desliga sozinha ao fim de 25/12 (horário de Brasília).
+// Histórico: Promoção 11/11 (40%, 06/11 a 30/11/2026).
 export const PROMOCAO = {
-  nome: 'Promoção 11/11',
-  percentual: 40,
-  inicio: Date.parse('2026-11-06T17:00:00-03:00'),
-  fim: Date.parse('2026-12-01T00:00:00-03:00'),
-  fimTexto: '30/11',
+  nome: 'Especial de Natal',
+  chamada: 'Especial de Natal',
+  tema: 'natal',
+  percentual: 20,
+  inicio: Date.parse('2026-12-03T00:00:00-03:00'),
+  fim: Date.parse('2026-12-26T00:00:00-03:00'),
+  fimTexto: '25/12',
+  freteGratisAcima: 500,
 } as const;
+
+export const textoFreteGratis = () => `Frete grátis acima de R$ ${PROMOCAO.freteGratisAcima}`;
 
 // Só a prévia de um branch (rosemodas-git-<branch>-…vercel.app, exceto main) mostra a
 // promoção antes da data, para conferência. Domínio oficial, *-psi.vercel.app, main e

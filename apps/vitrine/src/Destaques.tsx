@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { precoAtual, tamanhosDoProduto } from './catalogo';
 import type { Catalogo, Produto } from './catalogo';
 import { Arte, moeda } from './Visual';
-import { MAIS_VISTAS, PROMOCAO } from './promocao';
+import { MAIS_VISTAS, PROMOCAO, textoFreteGratis } from './promocao';
 import { evento } from './metricas';
 
 const INTERVALO = 4000;
@@ -31,7 +31,7 @@ export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; 
   }, [total]);
 
   if (!total) return null;
-  return <div className="carrossel" aria-roledescription="carrossel" aria-label={promo ? `Especial 11.11: ${PROMOCAO.percentual}% off` : 'Peças mais procuradas'}
+  return <div className="carrossel" aria-roledescription="carrossel" aria-label={promo ? `${PROMOCAO.chamada}: ${PROMOCAO.percentual}% off` : 'Peças mais procuradas'}
     onMouseEnter={() => { pausado.current = true; }} onMouseLeave={() => { pausado.current = false; }}
     onTouchStart={e => { pausado.current = true; toque.current = e.touches[0].clientX; }}
     onTouchEnd={e => {
@@ -49,9 +49,10 @@ export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; 
         <div className="slide-sombra" />
         <div className="slide-over">
           {promo && <div className="oferta" aria-hidden="true">
-            <span className="oferta-tag">Especial 11.11</span>
+            <span className="oferta-tag"><Estrela />{PROMOCAO.chamada}</span>
             <div className="oferta-num"><b>{PROMOCAO.percentual}</b><span><i>%</i><small>OFF</small></span></div>
             <span className="oferta-sub">em todo o site · até {PROMOCAO.fimTexto}</span>
+            <span className="oferta-frete">{textoFreteGratis()}</span>
           </div>}
           <div className="peca">
             <div className="peca-txt">
@@ -74,5 +75,10 @@ export function Carrossel({ produtos, catalogo, promo }: { produtos: Produto[]; 
 
 /** Selo grande de desconto no canto da foto de cada peça. */
 export function SeloOff() {
-  return <span className="selo-off" aria-label={`${PROMOCAO.percentual}% off`}>−{PROMOCAO.percentual}%<small>OFF</small></span>;
+  return <span className={`selo-off tema-${PROMOCAO.tema}`} aria-label={`${PROMOCAO.percentual}% off`}>−{PROMOCAO.percentual}%<small>OFF</small></span>;
+}
+
+/** Estrela dourada de Natal (decorativa). */
+export function Estrela() {
+  return <svg className="estrela" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9L22 9.3l-5.8 4.6L18.2 21 12 17l-6.2 4 2-7.1L2 9.3l7.4-.4z" /></svg>;
 }

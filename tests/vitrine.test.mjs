@@ -10,6 +10,7 @@ import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 test('telas renderizadas permitem cotação informativa e ocultam sacola, fases futuras e promessas',async()=>{
+  const promoAgora=Date.now()>=Date.parse('2026-12-03T00:00:00-03:00')&&Date.now()<Date.parse('2026-12-26T00:00:00-03:00');
  const server=await createServer({configFile:'apps/vitrine/vite.config.ts',mode:'homologation',server:{middlewareMode:true},appType:'custom'});
  const anteriorWindow=globalThis.window, anteriorStorage=globalThis.localStorage;
  try {
@@ -23,7 +24,7 @@ test('telas renderizadas permitem cotação informativa e ocultam sacola, fases 
    assert.equal(loja.includes('aria-label="Sacola"'),false);
    assert.equal(loja.includes('id="homolog"'),homologacao);
    assert.equal(loja.includes('00.000.000/0001-00'),false);
-   assert.equal(loja.includes('Frete grátis'),false);
+   assert.equal(loja.includes('Frete grátis'),promoAgora);
    const produto=renderToStaticMarkup(createElement(PaginaProduto,{produto:p,catalogo,aviso:()=>{},whatsapp:()=>{},aviseMe:()=>{},relacionados:null,homologacao}));
    assert.ok(produto.includes('Comprar pelo WhatsApp'));
    assert.ok(!produto.includes('Adicionar à sacola'));
@@ -97,21 +98,21 @@ test('variação sem cor e tamanho compra direto e omite linhas vazias',()=>{con
 
 test('encomenda inclui nome, código, tamanho e link direto sem prometer reposição',()=>{const p={nome:'Vestido Azul',codigo:'RM-0019',slug:'peca-rm-0019'};assert.equal(mensagemEncomendaWhatsApp(p,'GG','https://example.test/?categoria=vestidos#/loja'),'Oi Rose! Vi que a peça Vestido Azul (RM-0019) está esgotada. Gostaria de encomendar ou saber se volta. Tamanho: GG. Link: https://example.test/#/loja/produto/peca-rm-0019');assert.ok(!mensagemEncomendaWhatsApp(p,'','https://example.test/').includes('Tamanho:'));assert.throws(()=>mensagemEncomendaWhatsApp(p,'','javascript:alert(1)'));});
 
-test('promoção 11/11: 40% sobre o preço cheio só no período, mantendo oferta menor e prévia fora da produção',async()=>{
+test('especial de Natal: 20% sobre o preço cheio de 03/12 a 25/12, frete grátis acima de R$ 500, oferta menor mantida e prévia fora da produção',async()=>{
  const server=await createServer({configFile:'apps/vitrine/vite.config.ts',mode:'homologation',server:{middlewareMode:true},appType:'custom'});
  try {
-  const {aplicarPromocao,promocaoAtiva,PROMOCAO}=await server.ssrLoadModule('/src/promocao.ts');
+  const {aplicarPromocao,promocaoAtiva,PROMOCAO,textoFreteGratis}=await server.ssrLoadModule('/src/promocao.ts');
   const dom='rosemenezesmodas.com.br';
-  assert.equal(promocaoAtiva(Date.parse('2026-11-06T16:59:00-03:00'),dom),false);
-  assert.equal(promocaoAtiva(Date.parse('2026-11-06T17:00:00-03:00'),dom),true);
-  assert.equal(promocaoAtiva(Date.parse('2026-11-30T23:59:00-03:00'),dom),true);
-  assert.equal(promocaoAtiva(Date.parse('2026-12-01T00:00:00-03:00'),dom),false);
-  assert.equal(promocaoAtiva(Date.parse('2026-11-06T12:00:00-03:00'),'rosemodas.vercel.app'),false);
-  assert.equal(promocaoAtiva(Date.parse('2026-11-06T12:00:00-03:00'),'rosemodas-git-x-ym.vercel.app'),true);
-  for(const h of ['rosemodas-psi.vercel.app','rosemodas-git-main-ym-marketing-negocios.vercel.app','rosemodas-pzd8ol2qa-ym-marketing-negocios.vercel.app','www.rosemenezesmodas.com.br'])assert.equal(promocaoAtiva(Date.parse('2026-11-06T12:00:00-03:00'),h),false,h);
-  assert.equal(PROMOCAO.percentual,40);
-  const [a,b,c]=aplicarPromocao([{preco:149.9,preco_promocional:null},{preco:100,preco_promocional:50},{preco:100,preco_promocional:80}],true);
-  assert.equal(a.preco_promocional,89.94);assert.equal(b.preco_promocional,50);assert.equal(c.preco_promocional,60);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-02T23:59:00-03:00'),dom),false);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-03T00:00:00-03:00'),dom),true);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-25T23:59:00-03:00'),dom),true);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-26T00:00:00-03:00'),dom),false);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-01T12:00:00-03:00'),'rosemodas.vercel.app'),false);
+  assert.equal(promocaoAtiva(Date.parse('2026-12-01T12:00:00-03:00'),'rosemodas-git-x-ym.vercel.app'),true);
+  for(const h of ['rosemodas-psi.vercel.app','rosemodas-git-main-ym-marketing-negocios.vercel.app','rosemodas-pzd8ol2qa-ym-marketing-negocios.vercel.app','www.rosemenezesmodas.com.br'])assert.equal(promocaoAtiva(Date.parse('2026-12-01T12:00:00-03:00'),h),false,h);
+  assert.equal(PROMOCAO.percentual,20);assert.equal(PROMOCAO.freteGratisAcima,500);assert.equal(textoFreteGratis(),'Frete grátis acima de R$ 500');
+  const [a,b,c]=aplicarPromocao([{preco:149.9,preco_promocional:null},{preco:100,preco_promocional:50},{preco:100,preco_promocional:90}],true);
+  assert.equal(a.preco_promocional,119.92);assert.equal(b.preco_promocional,50);assert.equal(c.preco_promocional,80);
   assert.deepEqual(aplicarPromocao([{preco:100,preco_promocional:null}],false),[{preco:100,preco_promocional:null}]);
  } finally { await server.close(); }
 });
