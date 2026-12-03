@@ -13,7 +13,7 @@ async function rpc(acao: string, dados: unknown = {}) {
 Deno.serve(async req => {
   if (req.method !== 'POST') return new Response('ok', { status: 200 });
   const recebido = req.headers.get('asaas-access-token') ?? '';
-  if (!TOKEN || TOKEN.length < 32 || !iguais(recebido, TOKEN)) return new Response('unauthorized', { status: 401 });
+  if (!TOKEN || TOKEN.length < 16 || !iguais(recebido, TOKEN)) return new Response('unauthorized', { status: 401 });
   let ev: any; try { ev = await req.json(); } catch { return new Response('bad request', { status: 400 }); }
   const pagamento = ev?.payment ?? {};
   if (!ev?.id || !ev?.event || !pagamento?.id) return new Response('ignored', { status: 200 });
