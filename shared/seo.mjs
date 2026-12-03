@@ -28,7 +28,9 @@ export function ehPlusSize(tamanhos) {
 
 /** Tons claros que as clientes procuram para o Réveillon. */
 export function ehReveillon(p) {
-  const texto = normalizar(`${p.nome} ${(p.cores ?? []).join(' ')}`);
+  // "Marrom com poá branco" não é peça branca: na cor, o poá não conta.
+  const cores = normalizar((p.cores ?? []).join(' ')).replace(/(com )?poa branc[oa]s?/g, '');
+  const texto = `${normalizar(p.nome)} ${cores}`;
   return /\b(branc[oa]s?|off[- ]?white|cru|laise|perolas?|dourad[oa])\b/.test(texto);
 }
 

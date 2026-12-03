@@ -23,6 +23,7 @@ test('plus size e réveillon só pelo que está cadastrado', () => {
   assert.equal(ehReveillon(peca), true);
   assert.equal(ehReveillon({ nome: 'Macacão Crepe Laranja', cores: ['Laranja'] }), false);
   assert.equal(ehReveillon({ nome: 'Vestido Chemise', cores: ['Off-white'] }), true);
+  assert.equal(ehReveillon({ nome: 'Conjunto Short de Poá Marrom', cores: ['Marrom com poá branco'] }), false);
 });
 
 test('título e descrição cabem no Google e não inventam dados', () => {
